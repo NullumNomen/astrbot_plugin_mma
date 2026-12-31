@@ -1,0 +1,36 @@
+# Multi Media Analyzer
+
+AstrBot 插件，用命令解析 X、Instagram 和小红书链接。抓取由自建的 [MultiMediaSaver](https://github.com/NullumNomen/MultiMediaSaver)（MMS）和 [shotweet](https://github.com/NullumNomen/shotweet) 完成，插件只负责识别链接和发送。
+
+## 命令
+
+| 命令 | 效果 |
+|---|---|
+| `/mma 链接`（别名 `/解析`） | X 推文发长图，带视频时附上视频。Instagram 和小红书发原图与视频 |
+| `/原图 链接`（别名 `/mmaraw`） | 只发单张原图和视频，不生成长图 |
+
+也可以回复一条带链接的消息或分享卡片，再发送命令。
+
+## 安装
+
+1. 在 MultiMediaSaver 目录启动两个后端。shotweet 的源码要放在同级目录。
+   ```sh
+   docker compose up -d --build
+   ```
+2. 将本目录放入 AstrBot 的 `data/plugins/astrbot_plugin_mma`，在 WebUI 重载插件。
+3. 在插件设置里填写**用户白名单**或群白名单。两个都为空时，谁都不能用，不在名单里的人发命令不会有回复。
+
+默认地址 `172.17.0.1` 是 Linux 上 Docker 宿主机的网桥地址，适用于 AstrBot 也在 Docker 里运行的情况。
+
+## 说明
+
+- 「以合并转发格式发送」会把全部内容收进一条转发消息，默认关闭。
+- 小红书默认关闭。它依赖第三方站点，尚未测试。
+- 长图生成失败时，会改发 MMS 的原图和视频。
+- 媒体先存到 AstrBot 的 `data/temp`，发送后删除。
+
+## 测试
+
+```sh
+python -m unittest discover -s tests
+```

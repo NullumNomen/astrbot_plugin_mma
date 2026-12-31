@@ -1,0 +1,13 @@
+{
+  "user_whitelist": {"description": "用户白名单（QQ 号）", "hint": "名单内的用户在私聊和任何群都能用。两个白名单都为空时，谁都不能用。", "type": "list", "items": {"type": "string"}, "default": []},
+  "group_whitelist": {"description": "群白名单（群号）", "hint": "名单内的群，所有群成员都能用。只给自己用就留空。", "type": "list", "items": {"type": "string"}, "default": []},
+  "merge_forward": {"description": "以合并转发格式发送", "hint": "把长图、图片和视频收进一条转发消息，防止刷屏。适用于 QQ OneBot v11，转发失败时发送普通消息。", "type": "bool", "default": false},
+  "enable_x": {"description": "解析 X / Twitter", "type": "bool", "default": true},
+  "x_send_video": {"description": "X 长图后附上视频", "hint": "只对带视频或 GIF 的推文有效。", "type": "bool", "default": true},
+  "enable_instagram": {"description": "解析 Instagram", "type": "bool", "default": true},
+  "enable_xiaohongshu": {"description": "解析小红书", "hint": "依赖第三方站点 xiaohongshu.day，尚未测试。", "type": "bool", "default": false},
+  "parse_limit": {"description": "每条命令最多处理的链接数", "type": "int", "default": 3},
+  "max_file_mb": {"description": "单个文件的发送上限（MB）", "hint": "超过时改发原始链接。onekefir bridge 默认上限是 50 MB。", "type": "int", "default": 50},
+  "mms_url": {"description": "MultiMediaSaver 地址", "hint": "修改后需重载插件。", "type": "string", "default": "http://172.17.0.1:3030"},
+  "shotweet_url": {"description": "shotweet 地址", "hint": "修改后需重载插件。", "type": "string", "default": "http://172.17.0.1:3031"}
+}
