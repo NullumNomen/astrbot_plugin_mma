@@ -13,7 +13,7 @@ from astrbot.api.event import AstrMessageEvent, MessageChain, filter
 from astrbot.api.star import Context, Star
 from astrbot.core.utils.astrbot_path import get_astrbot_temp_path
 
-from .client import Backend, BackendError, TooLarge
+from .client import AgeRestricted, Backend, BackendError, TooLarge
 from .links import INSTAGRAM, X, XIAOHONGSHU, Link, find_links
 
 PLATFORMS = {
@@ -111,6 +111,8 @@ class MultiMediaAnalyzer(Star):
             async with self.slots:
                 items = await self._collect(link, original, folder)
             await self._send(event, items)
+        except AgeRestricted as error:
+            await event.send(event.plain_result(str(error)))
         except BackendError as error:
             logger.warning(f"MMA 解析失败 {link.url}：{error}")
             await event.send(event.plain_result(f"解析失败。{error}"))

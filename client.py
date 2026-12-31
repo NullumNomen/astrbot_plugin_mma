@@ -19,6 +19,10 @@ class TooLarge(BackendError):
     pass
 
 
+class AgeRestricted(BackendError):
+    pass
+
+
 class Backend:
     def __init__(self, session: aiohttp.ClientSession, name: str, base_url: str):
         self.session = session
@@ -37,6 +41,8 @@ class Backend:
             raise BackendError(f"无法连接 {self.name}") from error
         if not isinstance(result, dict) or not result.get("ok") or not result.get("assets"):
             message = result.get("message") if isinstance(result, dict) else None
+            if "age-restricted" in str(message).lower():
+                raise AgeRestricted("该内容有年龄限制，无法解析。")
             first_line = str(message or "没有返回媒体").splitlines()[0]
             raise BackendError(f"{self.name}：{first_line[:150]}")
         return result["assets"]
