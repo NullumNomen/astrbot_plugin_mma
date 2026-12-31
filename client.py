@@ -23,6 +23,18 @@ class AgeRestricted(BackendError):
     pass
 
 
+def describe_post(post: object) -> str:
+    """Plain-text version of the post data that shotweet returns with a poster."""
+    if not isinstance(post, dict):
+        return ""
+    author = post.get("author") or {}
+    text = str(post.get("text") or "（没有文字）")[:4000]
+    result = f"{author.get('name', '')}（@{author.get('handle', '')}）：{text}"
+    if quoted := describe_post(post.get("quoted")):
+        result += f"\n引用了 {quoted}"
+    return result
+
+
 class Backend:
     def __init__(self, session: aiohttp.ClientSession, name: str, base_url: str):
         self.session = session

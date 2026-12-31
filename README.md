@@ -11,6 +11,12 @@ AstrBot 插件，用命令解析 X、Instagram 和小红书链接。抓取由自
 
 也可以回复一条带链接的消息或分享卡片，再发送命令。
 
+### 让 AI 调用
+
+插件向 AstrBot 注册了函数工具 `mma_parse_link`。在人格设置的「工具」里勾选后，可以直接对机器人说「帮我看看这个链接」。媒体由插件直接发送；X 推文还会把作者和正文交给 AI。白名单对工具同样有效。
+
+如果同时装了 `astrbot_plugin_parser`，建议取消勾选它的 `parse_media_url`，避免 AI 选错工具。
+
 ## 安装
 
 1. 在 MultiMediaSaver 目录启动两个后端。shotweet 的源码要放在同级目录。
