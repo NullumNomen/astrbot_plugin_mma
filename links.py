@@ -12,10 +12,11 @@ XIAOHONGSHU = "xiaohongshu"
 _LINK = re.compile(
     r"(?<![\w./@-])(?:https?://)?(?:"
     r"(?:(?:www|mobile|m)\.)?(?:twitter|x)\.com/(?:i/web|\w+)/status(?:es)?/(?P<tweet>\d+)"
-    r"|(?:www\.)?instagram\.com/(?:[\w.]+/)?(?P<kind>p|reels?|tv)/(?P<post>[\w-]+)"
-    r"|(?P<note>(?:www\.)?xiaohongshu\.com/(?:explore|discovery/item)/[0-9a-f]+"
+    r"|(?:www\.)?instagram\.com/(?!share/)(?:[\w.]+/)?(?P<kind>p|reels?|tv)/(?P<post>[\w-]+)"
+    r"|(?:www\.)?instagram\.com/share/(?P<share>(?:(?:p|reels?)/)?[\w-]+)"
+    r"|(?P<note>(?:www\.)?(?:xiaohongshu|rednote)\.com/(?:explore|discovery/item)/[0-9a-f]+"
     r"(?:\?[\w.~%&=+/@:-]*)?)"
-    r"|(?P<short>xhslink\.com/[A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)"
+    r"|(?P<short>(?:xhslink\.(?:com|cn)|r\.rednote\.com)/[A-Za-z0-9]+(?:/[A-Za-z0-9]+)*)"
     r")",
     re.IGNORECASE | re.ASCII,
 )
@@ -36,6 +37,8 @@ def find_links(text: str) -> list[Link]:
         elif match["post"]:
             kind = "reel" if match["kind"].lower().startswith("reel") else "p"
             links.append(Link(INSTAGRAM, f"https://www.instagram.com/{kind}/{match['post']}/"))
+        elif match["share"]:
+            links.append(Link(INSTAGRAM, f"https://www.instagram.com/share/{match['share']}"))
         else:
             # Xiaohongshu needs the token in the query.
             links.append(Link(XIAOHONGSHU, "https://" + (match["note"] or match["short"])))

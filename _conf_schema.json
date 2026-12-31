@@ -5,7 +5,7 @@
   "enable_x": {"description": "解析 X / Twitter", "type": "bool", "default": true},
   "x_send_video": {"description": "X 长图后附上视频", "hint": "只对带视频或 GIF 的推文有效。", "type": "bool", "default": true},
   "enable_instagram": {"description": "解析 Instagram", "type": "bool", "default": true},
-  "enable_xiaohongshu": {"description": "解析小红书", "hint": "依赖第三方站点 xiaohongshu.day，尚未测试。", "type": "bool", "default": false},
+  "enable_xiaohongshu": {"description": "解析小红书", "hint": "也支持国际版 RedNote 的链接。", "type": "bool", "default": false},
   "parse_limit": {"description": "每条命令最多处理的链接数", "type": "int", "default": 3},
   "max_file_mb": {"description": "单个文件的发送上限（MB）", "hint": "超过时改发原始链接。onekefir bridge 默认上限是 50 MB。", "type": "int", "default": 50},
   "mms_url": {"description": "MultiMediaSaver 地址", "hint": "修改后需重载插件。", "type": "string", "default": "http://172.17.0.1:3030"},

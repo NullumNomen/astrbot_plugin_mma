@@ -33,6 +33,16 @@ class FindLinksTests(unittest.TestCase):
              Link(XIAOHONGSHU, "https://xhslink.com/o/8fIj")],
         )
 
+    def test_app_share_links(self):
+        for url, platform in (
+            ("https://www.instagram.com/share/Gy5aSRIlr", INSTAGRAM),
+            ("https://www.instagram.com/share/reel/BA_x-1", INSTAGRAM),
+            ("https://r.rednote.com/o/ARdS9zZLgRk", XIAOHONGSHU),
+            ("https://xhslink.cn/m/8fIj", XIAOHONGSHU),
+            ("https://www.rednote.com/discovery/item/6b1f?xsec_token=CB=", XIAOHONGSHU),
+        ):
+            self.assertEqual(find_links(f"看看 {url} 复制"), [Link(platform, url)])
+
     def test_lookalikes_and_other_pages_are_ignored(self):
         self.assertEqual(find_links(
             "https://netflix.com/a/status/1 https://evil.example/x.com/a/status/1 "

@@ -1,6 +1,6 @@
 name: astrbot_plugin_mma
 display_name: Multi Media Analyzer
 desc: 用命令解析 X、Instagram 和小红书链接。X 推文生成长图，由自建的 MultiMediaSaver 和 shotweet 提供数据。
-version: v0.1.0
+version: v0.1.1
 author: NullumNomen
 repo: https://github.com/NullumNomen/astrbot_plugin_mma
