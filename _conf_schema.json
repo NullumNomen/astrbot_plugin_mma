@@ -2,6 +2,7 @@
   "user_whitelist": {"description": "用户白名单（QQ 号）", "hint": "名单内的用户在私聊和任何群都能用。两个白名单都为空时，谁都不能用。", "type": "list", "items": {"type": "string"}, "default": []},
   "group_whitelist": {"description": "群白名单（群号）", "hint": "名单内的群，所有群成员都能用。只给自己用就留空。", "type": "list", "items": {"type": "string"}, "default": []},
   "merge_forward": {"description": "以合并转发格式发送", "hint": "把长图、图片和视频收进一条转发消息，防止刷屏。适用于 QQ OneBot v11，转发失败时发送普通消息。", "type": "bool", "default": false},
+  "reaction_emoji": {"description": "解析时贴的表情", "hint": "QQ 表情 ID，仅对 OneBot v11 群消息有效，留空关闭。默认 128064 是 👀。请勿用 289 和 124，astrbot_plugin_parser 靠它们判断是否解析。", "type": "string", "default": "128064"},
   "enable_x": {"description": "解析 X / Twitter", "type": "bool", "default": true},
   "x_send_video": {"description": "X 长图后附上视频", "hint": "只对带视频或 GIF 的推文有效。", "type": "bool", "default": true},
   "enable_instagram": {"description": "解析 Instagram", "type": "bool", "default": true},

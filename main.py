@@ -70,7 +70,10 @@ class MultiMediaAnalyzer(Star):
         if not links:
             await event.send(event.plain_result(USAGE))
             return
-        for link in links[: max(1, self.config["parse_limit"])]:
+        links = links[: max(1, self.config["parse_limit"])]
+        if any(self.config[PLATFORMS[link.platform][0]] for link in links):
+            await self._react(event)
+        for link in links:
             key = (event.unified_msg_origin, link, original)
             if key in self.in_flight:
                 continue
@@ -79,6 +82,21 @@ class MultiMediaAnalyzer(Star):
                 await self._process(event, link, original)
             finally:
                 self.in_flight.discard(key)
+
+    async def _react(self, event: AstrMessageEvent):
+        """Mark the message as being parsed. QQ allows reactions in groups only."""
+        emoji = str(self.config["reaction_emoji"]).strip()
+        if not emoji or event.get_platform_name() != "aiocqhttp" or not event.get_group_id():
+            return
+        try:
+            await event.bot.call_action(
+                "set_msg_emoji_like",
+                message_id=event.message_obj.message_id,
+                emoji_id=emoji,
+                set=True,
+            )
+        except Exception as error:
+            logger.warning(f"贴表情失败，继续解析：{error}")
 
     @staticmethod
     def _message_text(event: AstrMessageEvent) -> str:
