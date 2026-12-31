@@ -71,21 +71,25 @@ class MultiMediaAnalyzer(Star):
             await event.send(event.plain_result(USAGE))
             return
         links = links[: max(1, self.config["parse_limit"])]
-        if any(self.config[PLATFORMS[link.platform][0]] for link in links):
-            await self._react(event)
+        enabled = any(self.config[PLATFORMS[link.platform][0]] for link in links)
+        if enabled:
+            await self._react(event, "reaction_parsing")
+        succeeded = True
         for link in links:
             key = (event.unified_msg_origin, link, original)
             if key in self.in_flight:
                 continue
             self.in_flight.add(key)
             try:
-                await self._process(event, link, original)
+                succeeded = await self._process(event, link, original) and succeeded
             finally:
                 self.in_flight.discard(key)
+        if enabled:
+            await self._react_result(event, succeeded)
 
-    async def _react(self, event: AstrMessageEvent):
-        """Mark the message as being parsed. QQ allows reactions in groups only."""
-        emoji = str(self.config["reaction_emoji"]).strip()
+    async def _react(self, event: AstrMessageEvent, setting: str, add: bool = True):
+        """Add or remove the configured reaction. QQ allows reactions in groups only."""
+        emoji = str(self.config[setting]).strip()
         if not emoji or event.get_platform_name() != "aiocqhttp" or not event.get_group_id():
             return
         try:
@@ -93,10 +97,14 @@ class MultiMediaAnalyzer(Star):
                 "set_msg_emoji_like",
                 message_id=event.message_obj.message_id,
                 emoji_id=emoji,
-                set=True,
+                set=add,
             )
         except Exception as error:
-            logger.warning(f"贴表情失败，继续解析：{error}")
+            logger.warning(f"贴表情失败，不影响解析：{error}")
+
+    async def _react_result(self, event: AstrMessageEvent, succeeded: bool):
+        await self._react(event, "reaction_parsing", add=False)
+        await self._react(event, "reaction_done" if succeeded else "reaction_failed")
 
     @staticmethod
     def _message_text(event: AstrMessageEvent) -> str:
@@ -115,11 +123,12 @@ class MultiMediaAnalyzer(Star):
                         parts.append(str(quoted.data))
         return "\n".join(parts)
 
-    async def _process(self, event: AstrMessageEvent, link: Link, original: bool):
+    async def _process(self, event: AstrMessageEvent, link: Link, original: bool) -> bool:
+        """Parse one link and send the result. Returns whether that worked."""
         setting, name = PLATFORMS[link.platform]
         if not self.config[setting]:
             await event.send(event.plain_result(f"{name} 解析未开启。"))
-            return
+            return False
         # The QQ bridge can read AstrBot's temp directory, but not a plugin's own directory.
         root = Path(get_astrbot_temp_path())
         root.mkdir(parents=True, exist_ok=True)
@@ -129,6 +138,7 @@ class MultiMediaAnalyzer(Star):
             async with self.slots:
                 items = await self._collect(link, original, folder)
             await self._send(event, items)
+            return True
         except AgeRestricted as error:
             await event.send(event.plain_result(str(error)))
         except BackendError as error:
@@ -139,6 +149,7 @@ class MultiMediaAnalyzer(Star):
             logger.exception(f"MMA 发送失败 {link.url}")
         finally:
             shutil.rmtree(folder, ignore_errors=True)
+        return False
 
     async def _collect(self, link: Link, original: bool, folder: Path) -> list:
         if link.platform != X or original:
